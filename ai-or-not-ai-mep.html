@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI or Not AI? | MEP Sarawittaya School</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Arial Rounded MT Bold", Arial, sans-serif;
+  background: linear-gradient(135deg, #6dd5fa, #fbc2eb);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 20px 18px 24px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  text-align: center;
+}
+
+h1 {
+  margin: 5px 0 8px;
+  font-size: 26px;
+}
+
+.school {
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.subtitle {
+  font-size: 14px;
+  margin-top: 6px;
+  color: #444;
+}
+
+.icon {
+  font-size: 88px;
+  margin: 15px 0 5px;
+}
+
+.question {
+  font-size: 18px;
+  margin: 10px 0 16px;
+  padding: 0 5px;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+}
+
+button {
+  flex: 1;
+  padding: 16px 0;
+  font-size: 18px;
+  font-weight: bold;
+  border: none;
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.ai {
+  background: #4CAF50;
+  color: white;
+}
+
+.notai {
+  background: #F44336;
+  color: white;
+}
+
+.feedback {
+  font-size: 18px;
+  margin-top: 12px;
+  min-height: 24px;
+}
+
+.hidden {
+  display: none;
+}
+
+/* END SCREEN */
+.pass {
+  color: #4CAF50;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.fail {
+  color: #F44336;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.score {
+  font-size: 16px;
+  margin-top: 6px;
+}
+
+.restart {
+  margin-top: 18px;
+  background: #1e90ff;
+  color: white;
+  width: 100%;
+}
+
+/* Mobile small screens */
+@media (max-width: 360px) {
+  h1 { font-size: 22px; }
+  .icon { font-size: 76px; }
+  button { font-size: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- GAME SCREEN -->
+  <div id="game">
+    <h1>🤖 AI or Not AI?</h1>
+
+    <div class="school">
+      Mini English Program (MEP)<br>
+      Sarawittaya School
+    </div>
+
+    <div class="subtitle">Choose the correct answer</div>
+
+    <div class="icon" id="icon">🤖</div>
+    <div class="question" id="question">Question</div>
+
+    <div class="buttons">
+      <button class="ai" onclick="answer(true)">AI</button>
+      <button class="notai" onclick="answer(false)">Not AI</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end" class="hidden">
+    <div id="finalMessage"></div>
+    <div class="score">Score: <span id="score"></span> / 5</div>
+    <button class="restart" onclick="startGame()">Play Again</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  // Easy
+  { q: "Face unlock on a phone", a: true,  i: "📱🙂" },
+  { q: "Calculator",            a: false, i: "🧮" },
+  { q: "Google Translate",      a: true,  i: "🌐🔤" },
+  { q: "Alarm clock",           a: false, i: "⏰" },
+  { q: "Voice assistant",       a: true,  i: "🎤🤖" },
+
+  // Medium
+  { q: "YouTube video recommendations", a: true,  i: "🎬⭐" },
+  { q: "Online dictionary website",     a: false, i: "📖" },
+  { q: "Face filter on social media",   a: true,  i: "😎✨" },
+  { q: "Game characters that move by themselves", a: true, i: "🎮🤖" },
+  { q: "Traffic light timer",           a: false, i: "🚦" }
+];
+
+let quiz = [];
+let index = 0;
+let score = 0;
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+function startGame() {
+  quiz = shuffle([...questions]).slice(0, 5);
+  index = 0;
+  score = 0;
+
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("feedback").textContent = "";
+
+  showQuestion();
+}
+
+function showQuestion() {
+  document.getElementById("icon").textContent = quiz[index].i;
+  document.getElementById("question").textContent = quiz[index].q;
+}
+
+function answer(choice) {
+  const correct = quiz[index].a;
+  const feedback = document.getElementById("feedback");
+
+  if (choice === correct) {
+    score++;
+    feedback.textContent = "✅ Correct!";
+  } else {
+    feedback.textContent = "❌ Wrong!";
+  }
+
+  setTimeout(nextQuestion, 700);
+}
+
+function nextQuestion() {
+  index++;
+  document.getElementById("feedback").textContent = "";
+
+  if (index < quiz.length) {
+    showQuestion();
+  } else {
+    endGame();
+  }
+}
+
+function endGame() {
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("end").classList.remove("hidden");
+
+  document.getElementById("score").textContent = score;
+
+  const msg = document.getElementById("finalMessage");
+  if (score >= 3) {
+    msg.innerHTML = `
+      🎉 <div class="pass">PASS!</div>
+      <div style="margin-top:8px;">
+        Welcome to<br>
+        <strong>MEP Sarawittaya School</strong>
+      </div>
+    `;
+  } else {
+    msg.innerHTML = `
+      <div class="fail">TRY AGAIN</div>
+      <div style="margin-top:8px;">Learn more about AI!</div>
+    `;
+  }
+}
+
+startGame();
+</script>
+
+</body>
+</html>
